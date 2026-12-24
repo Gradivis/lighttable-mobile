@@ -1,0 +1,142 @@
+name: LightTableMobile
+options:
+  bundleIdPrefix: com.hyperhumans
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: CFWYNR2SLG
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  ComposableArchitecture:
+    url: https://github.com/pointfreeco/swift-composable-architecture
+    exactVersion: 1.26.2
+  # Pinned, so Xcode's macro trust (the swift-dependencies fingerprint) holds and no skip flags are needed.
+  SwiftDependencies:
+    url: https://github.com/pointfreeco/swift-dependencies
+    exactVersion: 1.17.1
+  SwiftSyntax:
+    url: https://github.com/swiftlang/swift-syntax
+    exactVersion: 602.0.0
+  SwiftCollections:
+    url: https://github.com/apple/swift-collections
+    exactVersion: 1.7.1
+  ConcurrencyExtras:
+    url: https://github.com/pointfreeco/swift-concurrency-extras
+    exactVersion: 1.4.1
+  SwiftCasePaths:
+    url: https://github.com/pointfreeco/swift-case-paths
+    exactVersion: 1.10.0
+  DesignKit:
+    path: Packages/DesignKit
+  CollageKit:
+    path: Packages/CollageKit
+  # The Mac repository, checked out beside this one as ../lighttable. See README.
+  LightTableEngineKit:
+    path: ../lighttable/engine/ios-package
+  LightTableKit:
+    path: ../lighttable/LightTableKit
+
+targets:
+  LightTableMobile:
+    type: application
+    platform: iOS
+    sources:
+      - path: LightTableMobile
+      - path: Shared
+    # OPEN1: the App Group is how the Share extension hands photos over. Free provisioning teams may refuse it on device.
+    entitlements:
+      path: LightTableMobile/LightTableMobile.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hyperhumans.lighttablemobile]
+    # OPEN1: "Open with LightTable" from Files and other apps, and the URL the Share extension opens.
+    info:
+      path: LightTableMobile/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.hyperhumans.lighttablemobile
+            CFBundleURLSchemes: [lighttablemobile]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Photo
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.jpeg, public.heic, public.heif, public.camera-raw-image, com.adobe.raw-image]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hyperhumans.lighttablemobile
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "LightTable"
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription: "LightTable saves your exported photos to your Photos library."
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.photography
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIUserInterfaceStyle: Dark
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait"
+    dependencies:
+      - package: ComposableArchitecture
+        product: ComposableArchitecture
+      - package: DesignKit
+      - package: CollageKit
+      - package: LightTableEngineKit
+      - package: LightTableKit
+      - target: LightTableShare
+
+  LightTableShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LightTableShare
+      - path: Shared
+    entitlements:
+      path: LightTableShare/LightTableShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.hyperhumans.lighttablemobile]
+    info:
+      path: LightTableShare/Info.plist
+      properties:
+        CFBundleDisplayName: LightTable
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hyperhumans.lighttablemobile.share
+        GENERATE_INFOPLIST_FILE: YES
+
+  LightTableMobileTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: LightTableMobileTests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hyperhumans.lighttablemobile.tests
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: LightTableMobile
+
+schemes:
+  LightTableMobile:
+    build:
+      targets:
+        LightTableMobile: all
+        LightTableMobileTests: [test]
+    test:
+      targets:
+        - LightTableMobileTests

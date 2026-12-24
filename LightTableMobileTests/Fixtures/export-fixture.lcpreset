@@ -1,0 +1,75 @@
+{
+  "format": "lightcraft.preset",
+  "version": 1,
+  "presets": [
+    {
+      "id": "fixture.export-preset",
+      "name": "Export fixture",
+      "group": "Fixture",
+      "settings": {
+        "light": {
+          "exposure": 0.35,
+          "contrast": 30.0,
+          "highlights": -25.0,
+          "shadows": 20.0,
+          "whites": 10.0,
+          "blacks": -10.0
+        },
+        "color": {
+          "vibrance": 20.0,
+          "saturation": -5.0
+        },
+        "effects": {
+          "clarity": 12.0,
+          "dehaze": 5.0
+        },
+        "grain": {
+          "amount": 15.0
+        },
+        "detail": {
+          "sharpen_amount": 35.0,
+          "sharpen_radius": 1.2,
+          "sharpen_detail": 30.0,
+          "sharpen_masking": 10.0,
+          "nr_luminance": 10.0,
+          "nr_color": 25.0
+        },
+        "grading": {
+          "balance": 0.0,
+          "shadows": {
+            "hue": 210.0,
+            "sat": 8.0
+          },
+          "highlights": {
+            "hue": 45.0,
+            "sat": 6.0
+          }
+        },
+        "mixer": {
+          "orange": {
+            "hue": 0.0,
+            "sat": -10.0,
+            "lum": 10.0
+          },
+          "blue": {
+            "hue": -10.0,
+            "sat": 15.0,
+            "lum": -10.0
+          }
+        },
+        "vignette": {
+          "amount": -12.0
+        },
+        "treatment": "color",
+        "wb": {
+          "mode": "custom",
+          "scale": "kelvin",
+          "temp": 6100.0,
+          "tint": 3.0
+        }
+      },
+      "favorite": false,
+      "builtin": false
+    }
+  ]
+}
